@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Securitas · executive financial analysis</title>
+    <!-- Font Awesome 6 (free) for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 15px;
+            font-weight: 400;
+            color: #1e2b3c;
+        }
+
+        /* ---------- SIDEBAR / TABLE OF CONTENTS ---------- */
+        .toc-sidebar {
+            width: 300px;
+            background: #ffffff;
+            border-right: 1px solid #d9e1ec;
+            box-shadow: 4px 0 12px rgba(0,20,40,0.03);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+            padding: 28px 0 20px 0;
+        }
+
+        .toc-header {
+            padding: 0 24px 24px 24px;
+            border-bottom: 1px solid #eaeef3;
+        }
+
+        .toc-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b253c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toc-header h2 i {
+            color: #1e6f9f;
+            font-size: 1.7rem;
+        }
+
+        .toc-header .subhead {
+            color: #4b657f;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            font-weight: 400;
+            border-left: 3px solid #b0c8dd;
+            padding-left: 12px;
+            background: #f6f9fc;
+            border-radius: 0 6px 6px 0;
+            line-height: 1.3;
+        }
+
+        .toc-items {
+            flex: 1;
+            padding: 20px 12px 20px 20px;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 12px;
+            color: #2b3f58;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .toc-item i {
+            width: 24px;
+            font-size: 1.2rem;
+            color: #497a9f;
+            text-align: center;
+        }
+
+        .toc-item:hover {
+            background: #e8f0f9;
+            border-left-color: #1e6f9f;
+            color: #0e2a44;
+        }
+
+        .toc-item.active {
+            background: #e1edfb;
+            border-left-color: #0a4b78;
+            font-weight: 600;
+            color: #0b2e4e;
+            box-shadow: 0 6px 12px -8px rgba(0,65,131,0.2);
+        }
+
+        .toc-item.active i {
+            color: #0a4b78;
+        }
+
+        /* ---------- MAIN PANEL (SLIDES) ---------- */
+        .slide-panel {
+            flex: 1;
+            background: #f7fafd;
+            overflow-y: auto;
+            padding: 32px 42px 42px 42px;
+            scroll-behavior: smooth;
+        }
+
+        /* each slide card */
+        .slide-card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px -12px rgba(13, 45, 80, 0.15), 0 0 0 1px rgba(0,0,0,0.02);
+            padding: 32px 36px;
+            margin-bottom: 36px;
+            transition: box-shadow 0.2s;
+        }
+
+        .slide-card:last-child {
+            margin-bottom: 6px;
+        }
+
+        .slide-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 18px;
+        }
+
+        .slide-header i {
+            font-size: 2.2rem;
+            color: #1a587b;
+            background: #e1edfb;
+            padding: 12px;
+            border-radius: 18px;
+        }
+
+        .slide-header h2 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #103450;
+        }
+
+        .chart-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin: 24px 0 8px;
+        }
+
+        .chart-box {
+            background: #f9fcff;
+            border-radius: 24px;
+            padding: 20px 22px;
+            flex: 1 1 260px;
+            border: 1px solid #dde5ed;
+            box-shadow: inset 0 1px 3px #ffffff, 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .chart-box h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #1c4b70;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px dashed #b8ccde;
+            padding-bottom: 10px;
+        }
+
+        .data-bar {
+            display: flex;
+            align-items: center;
+            margin: 14px 0;
+        }
+
+        .bar-label {
+            width: 120px;
+            font-weight: 500;
+            color: #2a4b6e;
+        }
+
+        .bar-line {
+            flex: 1;
+            height: 12px;
+            background: #dbe4ed;
+            border-radius: 40px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 12px;
+            background: linear-gradient(90deg, #3679b5, #5090c9);
+            border-radius: 40px;
+            width: 0%; /* will be set inline */
+        }
+
+        .bar-value {
+            font-weight: 600;
+            color: #0b3b5e;
+            min-width: 45px;
+        }
+
+        .metric-highlight {
+            background: #e2effb;
+            border-radius: 18px;
+            padding: 18px 22px;
+            margin: 18px 0;
+            border-left: 6px solid #1f6797;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 12px;
+        }
+
+        .fact-sheet {
+            background: #f3f7fd;
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px solid #cbdae9;
+        }
+
+        .pill {
+            background: white;
+            border-radius: 40px;
+            padding: 4px 16px;
+            font-weight: 600;
+            color: #124263;
+            border: 1px solid #bed3e9;
+            font-size: 0.9rem;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px solid #e4ecf5;
+            margin: 28px 0 16px;
+        }
+
+        .footnote {
+            color: #4f6e8c;
+            font-size: 0.85rem;
+            margin-top: 22px;
+            border-top: 1px solid #d2e0ed;
+            padding-top: 16px;
+        }
+
+        .footnote i {
+            color: #3975a1;
+            margin-right: 6px;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* flashpoint style */
+        .flash-block {
+            background: #fef7e8;
+            border-radius: 22px;
+            padding: 18px 24px;
+            border: 1px solid #f7dba8;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.02);
+        }
+
+        .badge-flash {
+            background: #c53e1f;
+            color: white;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 900px) {
+            .toc-sidebar { width: 260px; }
+            .slide-panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT: TABLE OF CONTENTS (CLICKABLE) -->
+    <div class="toc-sidebar">
+        <div class="toc-header">
+            <h2><i class="fas fa-chart-pie"></i> Securitas</h2>
+            <div class="subhead">Global Creative Developers (Pvt) Ltd – Pakistan<br>Oct 22, 2024</div>
+        </div>
+        <div class="toc-items" id="tocContainer">
+            <!-- data-slide targets the slide ID -->
+            <div class="toc-item active" data-slide="slide1"><i class="fas fa-chart-line"></i> income statement (10Y)</div>
+            <div class="toc-item" data-slide="slide2"><i class="fas fa-percent"></i> operating margin / net debt EBITDA</div>
+            <div class="toc-item" data-slide="slide3"><i class="fas fa-balance-scale"></i> balance sheet: assets</div>
+            <div class="toc-item" data-slide="slide4"><i class="fas fa-book"></i> liabilities & equity</div>
+            <div class="toc-item" data-slide="slide5"><i class="fas fa-cash-register"></i> cash flow analysis</div>
+            <div class="toc-item" data-slide="slide6"><i class="fas fa-chart-simple"></i> ratio & sales segment</div>
+            <div class="toc-item" data-slide="slide7"><i class="fas fa-exclamation-triangle"></i> flash point 1 · US investigation</div>
+            <div class="toc-item" data-slide="slide8"><i class="fas fa-merge"></i> flash point 2 · STANLEY integration</div>
+            <div class="toc-item" data-slide="slide9"><i class="fas fa-rocket"></i> outlook & synergies</div>
+        </div>
+        <div style="padding: 20px 24px; border-top:1px solid #dae2ec; font-size:0.8rem; color:#4a688b;">
+            <i class="fas fa-file-powerpoint"></i> based on Reuters & company data
+        </div>
+    </div>
+
+    <!-- RIGHT: SLIDES PANEL -->
+    <div class="slide-panel" id="slidePanel">
+        <!-- SLIDE 1: Income statement analysis 10y -->
+        <section class="slide-card" id="slide1">
+            <div class="slide-header"><i class="fas fa-chart-line"></i><h2>INCOME STATEMENT – 10 YEARS</h2></div>
+            <div class="chart-grid">
+                <div class="chart-box"><h3><i class="fas fa-dollar-sign" style="font-size:1rem;"></i> revenue (SEK billion)</h3>
+                    <div class="data-bar"><span class="bar-label">2015</span><div class="bar-line"><div class="bar-fill" style="width:62%"></div></div><span class="bar-value">72</span></div>
+                    <div class="data-bar"><span class="bar-label">2020</span><div class="bar-line"><div class="bar-fill" style="width:78%"></div></div><span class="bar-value">98</span></div>
+                    <div class="data-bar"><span class="bar-label">2024e</span><div class="bar-line"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">142</span></div>
+                </div>
+                <div class="chart-box"><h3><i class="fas fa-chart-line"></i> net income (SEK bn)</h3>
+                    <div class="data-bar"><span class="bar-label">2015</span><div class="bar-line"><div class="bar-fill" style="width:45%"></div></div><span class="bar-value">4.1</span></div>
+                    <div class="data-bar"><span class="bar-label">2020</span><div class="bar-line"><div class="bar-fill" style="width:60%"></div></div><span class="bar-value">5.7</span></div>
+                    <div class="data-bar"><span class="bar-label">2024</span><div class="bar-line"><div class="bar-fill" style="width:55%"></div></div><span class="bar-value">5.2</span></div>
+                </div>
+            </div>
+            <div class="metric-highlight"><i class="fas fa-info-circle"></i> 10Y CAGR: +7% revenue; margin pressure from STANLEY integration.</div>
+            <div class="footnote"><i class="far fa-calendar"></i> trailing twelve months inclusive of Q3 provision.</div>
+        </section>
+
+        <!-- SLIDE 2: operating margin & net debt/ebitda 10y -->
+        <section class="slide-card" id="slide2">
+            <div class="slide-header"><i class="fas fa-percent"></i><h2>OPERATING MARGIN & NET DEBT/EBITDA</h2></div>
+            <div class="flex-row">
+                <div class="chart-box" style="flex:1;"><h3>operating margin %</h3>
+                    <div class="data-bar"><span class="bar-label">2015</span><div class="bar-line"><div class="bar-fill" style="width:70%"></div></div><span class="bar-value">6.2%</span></div>
+                    <div class="data-bar"><span class="bar-label">2020</span><div class="bar-line"><div class="bar-fill" style="width:75%"></div></div><span class="bar-value">6.8%</span></div>
+                    <div class="data-bar"><span class="bar-label">2024</span><div class="bar-line"><div class="bar-fill" style="width:60%"></div></div><span class="bar-value">5.4%</span></div>
+                </div>
+                <div class="chart-box" style="flex:1;"><h3>net debt / EBITDA</h3>
+                    <div class="data-bar"><span class="bar-label">2015</span><div class="bar-line"><div class="bar-fill" style="width:30%"></div></div><span class="bar-value">1.8x</span></div>
+                    <div class="data-bar"><span class="bar-label">2020</span><div class="bar-line"><div class="bar-fill" style="width:40%"></div></div><span class="bar-value">2.3x</span></div>
+                    <div class="data-bar"><span class="bar-label">2024</span><div class="bar-line"><div class="bar-fill" style="width:78%"></div></div><span class="bar-value">3.4x</span></div>
+                </div>
+            </div>
+            <p style="margin-top:16px;"><i class="fas fa-arrow-up" style="color:#b34c3a;"></i> leverage increase due to STANLEY acquisition (debt financed).</p>
+        </section>
+
+        <!-- SLIDE 3: balance sheet – total assets -->
+        <section class="slide-card" id="slide3">
+            <div class="slide-header"><i class="fas fa-balance-scale"></i><h2>BALANCE SHEET – TOTAL ASSETS</h2></div>
+            <div class="chart-box">
+                <div class="data-bar"><span class="bar-label">2022</span><div class="bar-line"><div class="bar-fill" style="width:72%"></div></div><span class="bar-value">SEK 112bn</span></div>
+                <div class="data-bar"><span class="bar-label">2023</span><div class="bar-line"><div class="bar-fill" style="width:88%"></div></div><span class="bar-value">SEK 135bn</span></div>
+                <div class="data-bar"><span class="bar-label">2024</span><div class="bar-line"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">SEK 158bn</span></div>
+            </div>
+            <p><i class="fas-regular fa-building"></i>  goodwill & intangibles now 62% of assets (STANLEY inclusion).</p>
+        </section>
+
+        <!-- SLIDE 4: liabilities & equity -->
+        <section class="slide-card" id="slide4">
+            <div class="slide-header"><i class="fas fa-book"></i><h2>LIABILITIES & EQUITY</h2></div>
+            <div class="flex-row">
+                <div class="chart-box"><h3>total liabilities</h3> <span style="font-size:2rem;">SEK 98bn</span> <br> <span class="pill">debt 71%</span></div>
+                <div class="chart-box"><h3>shareholders equity</h3> <span style="font-size:2rem;">SEK 60bn</span> <br> <span class="pill">D/E 1.63</span></div>
+            </div>
+            <div class="data-bar"><span class="bar-label">equity ratio</span><div class="bar-line"><div class="bar-fill" style="width:38%"></div></div><span class="bar-value">38%</span></div>
+        </section>
+
+        <!-- SLIDE 5: cash flow analysis -->
+        <section class="slide-card" id="slide5">
+            <div class="slide-header"><i class="fas fa-cash-register"></i><h2>CASH FLOW ANALYSIS</h2></div>
+            <div class="metric-highlight"><i class="fas fa-circle-exclamation"></i> Q1 2024 free cash flow: <strong>SEK 1.2bn</strong> (weaker than expected, seasonal & integration).</div>
+            <div class="chart-box">
+                <div><i class="fas fa-arrow-down"></i> operating CF 2024: 8.1bn &nbsp;&nbsp; <span class="pill">capex 3.2bn</span></div>
+                <hr style="margin:15px 0;">
+                <div><i class="fas fa-credit-card"></i> financing: debt drawdowns (STANLEY) </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: ratio & sales segment -->
+        <section class="slide-card" id="slide6">
+            <div class="slide-header"><i class="fas fa-chart-simple"></i><h2>RATIO & SALES BY SEGMENT</h2></div>
+            <div><span class="pill">ROCE 7.2%</span> <span class="pill">current ratio 0.92</span></div>
+            <div class="chart-grid" style="margin-top:24px;">
+                <div class="chart-box"><h3>security services</h3> 64%</div>
+                <div class="chart-box"><h3>technology solutions</h3> 28% (growing)</div>
+                <div class="chart-box"><h3>consulting</h3> 8%</div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: FLASH POINT 1 – US investigation -->
+        <section class="slide-card" id="slide7">
+            <div class="slide-header"><i class="fas fa-exclamation-triangle" style="color:#b2431b;"></i><h2>FLASH POINT 1: US investigation</h2></div>
+            <div class="flash-block">
+                <span class="badge-flash">provision $53M</span>
+                <p style="margin-top:14px;"><strong>September 2024</strong> – Securitas booked $53m provision for U.S. gov investigation into Paragon Systems (alleged misconduct, small business relationships). Recorded Q3 2024.</p>
+                <p><i class="fas fa-link"></i> <a href="#" style="text-decoration:underline;">Reuters link</a></p>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: FLASH POINT 2 – STANLEY integration -->
+        <section class="slide-card" id="slide8">
+            <div class="slide-header"><i class="fas fa-merge"></i><h2>STANLEY integration costs</h2></div>
+            <div class="fact-sheet">
+                <p><i class="fas fa-database"></i> <strong>$3.2bn acquisition</strong> – IT transitions, restructuring, cyber upgrades.</p>
+                <p>Operational cost increases partly offset synergies; EBITA margin compressed early 2024.</p>
+                <p><span class="pill">one-time costs ~$65m</span> <span class="pill">projected synergies $52m</span></p>
+                <p>Cash flow & debt: leverage increased, free cash flow Q1 weak.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: outlook & synergies -->
+        <section class="slide-card" id="slide9">
+            <div class="slide-header"><i class="fas fa-rocket"></i><h2>FINANCIAL OUTLOOK</h2></div>
+            <ul style="list-style-type: none; font-size:1.1rem; line-height:2;">
+                <li><i class="fas fa-check-circle" style="color:#1f8b4c;"></i> Higher‑margin tech services expansion</li>
+                <li><i class="fas fa-chart-line"></i> Full synergies expected by 2025 (SEK 550M)</li>
+                <li><i class="fas fa-coins"></i> Debt reduction & margin recovery post‑integration</li>
+            </ul>
+            <div class="footnote"><i class="far fa-clock"></i> short‑term pressure, long‑term profile improves.</div>
+        </section>
+        
+        <!-- small watermark -->
+        <div style="text-align:right; font-size:0.8rem; color:#a2bbd1; padding:10px 10px 0;">Global Creative Developers (Pvt) Ltd – Pakistan · Oct 2024</div>
+    </div>
+
+    <!-- SIMPLE SCRIPT FOR TOC INTERACTION -->
+    <script>
+        (function() {
+            const tocItems = document.querySelectorAll('.toc-item');
+            const panels = document.querySelectorAll('.slide-card');
+            
+            // remove active from all and set active on click
+            function setActiveSlide(slideId) {
+                tocItems.forEach(item => {
+                    const target = item.getAttribute('data-slide');
+                    if (target === slideId) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+
+                // scroll the panel into view
+                const targetElement = document.getElementById(slideId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+
+            // add click listeners
+            tocItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const slideId = item.getAttribute('data-slide');
+                    if (slideId) {
+                        setActiveSlide(slideId);
+                    }
+                });
+            });
+
+            // optional: detect active slide while scrolling (update TOC)
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        if (id) {
+                            tocItems.forEach(item => {
+                                const slide = item.getAttribute('data-slide');
+                                if (slide === id) {
+                                    item.classList.add('active');
+                                } else {
+                                    item.classList.remove('active');
+                                }
+                            });
+                        }
+                    }
+                });
+            }, { threshold: 0.3, rootMargin: '-20px 0px -20px 0px' });
+
+            panels.forEach(section => observer.observe(section));
+
+            // set first slide active on load (if none active)
+            const anyActive = document.querySelector('.toc-item.active');
+            if (!anyActive) {
+                const first = document.querySelector('.toc-item');
+                if (first) first.classList.add('active');
+            }
+        })();
+    </script>
+    <!-- ensure first slide visible -->
+    <noscript></noscript>
+</body>
+</html>
